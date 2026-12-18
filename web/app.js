@@ -152,9 +152,16 @@ function render() {
   // Labels
   const top = bottomColor() === 'w' ? 'b' : 'w';
   const engineName = (c) => $(c === 'w' ? 'whiteEngine' : 'blackEngine').value || 'Engine';
-  const label = (c) => (c === ui.human ? 'You' : engineName(c)) + (c === 'w' ? ' (white)' : ' (black)');
-  $('topLabel').textContent = label(top);
-  $('bottomLabel').textContent = label(bottomColor());
+  const showPlayer = (el, c) => {
+    const toMove = !gameOver() && s.turn === c && !past;
+    const thinking = toMove && ui.busy && c !== ui.human;
+    el.innerHTML = `<i class="dot ${c === 'w' ? 'white' : 'black'}"></i>` +
+      `<span>${escapeHtml(c === ui.human ? 'You' : engineName(c))}</span>` +
+      `<span class="tag">${thinking ? 'thinking…' : toMove ? 'to move' : ''}</span>`;
+    el.classList.toggle('to-move', toMove);
+  };
+  showPlayer($('topLabel'), top);
+  showPlayer($('bottomLabel'), bottomColor());
 
   renderMoves();
   renderAiInfo();
@@ -201,16 +208,18 @@ function renderMoves() {
 function renderAiInfo() {
   const el = $('aiInfo');
   const ai = ui.state.ai;
-  if (!ai) { el.innerHTML = '<dt>-</dt><dd></dd>'; return; }
+  if (!ai) { el.innerHTML = '<div class="empty">No AI move yet</div>'; return; }
   const nps = ai.timeMs > 0 ? Math.round(ai.nodes / (ai.timeMs / 1000)) : 0;
-  const score = (ai.score / 100).toFixed(2);
-  el.innerHTML = `
-    <dt>Move</dt><dd>${ai.move}</dd>
-    <dt>Search</dt><dd>${escapeHtml(ai.algorithm)} (${ai.color === 'w' ? 'white' : 'black'})${ai.depth ? `, depth ${ai.depth}` : ''}${ai.maxDepth && ai.depth !== ai.maxDepth ? ` (max ${ai.maxDepth})` : ''}</dd>
-    <dt>Score</dt><dd>${ai.score > 0 ? '+' : ''}${score} (white's view)</dd>
-    <dt>Nodes</dt><dd>${ai.nodes.toLocaleString()}</dd>
-    <dt>Time</dt><dd>${ai.timeMs.toFixed(1)} ms${nps ? ` · ${nps.toLocaleString()} nodes/s` : ''}</dd>
-    ${ai.note ? `<div class="note">${escapeHtml(ai.note)}</div>` : ''}`;
+  const stat = (k, v, cls = '') => `<div class="stat ${cls}"><span class="k">${k}</span><span class="v">${v}</span></div>`;
+  const depth = ai.depth ? `${ai.depth}${ai.maxDepth && ai.depth !== ai.maxDepth ? ` <small>of ${ai.maxDepth}</small>` : ''}` : '–';
+  el.innerHTML =
+    stat('Move', `${escapeHtml(ai.move)} <small>${ai.color === 'w' ? 'white' : 'black'}</small>`) +
+    stat('Version', escapeHtml(ai.algorithm)) +
+    stat('Depth', depth) +
+    stat('Score', `${ai.score > 0 ? '+' : ''}${ai.score}`) +
+    stat('Nodes', ai.nodes.toLocaleString()) +
+    stat('Time', `${ai.timeMs.toFixed(0)} ms${nps ? ` <small>${(nps / 1e6).toFixed(1)}M n/s</small>` : ''}`) +
+    (ai.note ? `<div class="note">${escapeHtml(ai.note)}</div>` : '');
 }
 
 function escapeHtml(s) {
@@ -231,6 +240,7 @@ function renderStatus() {
   // Nothing is legal at the very start of a game -> move generation isn't written yet.
   const noMovegen = s.legal.length === 0 && s.moves.length === 0;
   banner.classList.toggle('hidden', !noMovegen && !ui.error);
+  banner.classList.toggle('error', !!ui.error);
   if (ui.error) {
     banner.textContent = ui.error;
     setStatus('Engine error');

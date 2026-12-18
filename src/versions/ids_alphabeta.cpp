@@ -35,7 +35,7 @@ public:
 
 // Count the positions your search visits and report it in SearchResult::nodes.
 static uint64_t g_nodes = 0;
-static auto timebudget_ = std::chrono::milliseconds(500);
+static auto timebudget_ = std::chrono::milliseconds(1000);
 
 // ----------------------------------------------------------------------------
 // Search

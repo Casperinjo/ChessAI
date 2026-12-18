@@ -8,6 +8,7 @@
 
 #include "search.h"
 #include "attacks.h"
+#include <iostream>
 
 Algorithm parseAlgorithm(const std::string &name)
 {
@@ -36,19 +37,70 @@ const char *algorithmName(Algorithm a)
 // Evaluation
 // ----------------------------------------------------------------------------
 
-int isolated_pawn_diff(const Board& board){
-
+int isolated_pawns(int (&pawns_on_file)[8])
+{
+    int isolated_pawns = 0;
+    for (size_t f = 0; f < 8; f++)
+    {
+        if (f == 0 && pawns_on_file[f + 1] == 0)
+            isolated_pawns += pawns_on_file[f];
+        else if (f == 7 && pawns_on_file[f - 1] == 0)
+            isolated_pawns += pawns_on_file[f];
+        else if (pawns_on_file[f - 1] == 0 && pawns_on_file[f + 1] == 0)
+            isolated_pawns += pawns_on_file[f];
+    }
+    return isolated_pawns;
 }
-int blocked_pawn_diff(const Board& board){
-
+int blocked_pawns(const Bitboard& pawns, const Bitboard& enemy_pieces, Color c)
+{
+    int pawns_blocked = 0;
+    if (c == WHITE)
+        pawns_blocked = popcount(pawns & (enemy_pieces >> 8));
+    else
+        pawns_blocked = popcount(pawns & (enemy_pieces << 8));
+    return pawns_blocked;
 }
-int stacked_pawn_diff(const Board& board){
-
+int stacked_pawns(int (&pawns_on_file)[8])
+{
+    int pawns_stacked = 0;
+    for (size_t i = 0; i < 8; i++)
+    {
+        if (pawns_on_file[i] > 1)
+            pawns_stacked += pawns_on_file[i] - 1;
+    }
+    return pawns_stacked;
+}
+void get_pawns_on_file(int (&pawns_on_file)[8], Bitboard w_pawns)
+{
+    for (size_t f = 0; f < 8; f++)
+    {
+        uint64_t file = FILE_A << f;
+        pawns_on_file[f] = popcount(w_pawns & file);
+    }
 }
 
 int piecediff(const Board &board, PieceType type)
 {
     return popcount(board.pieces(WHITE, type)) - popcount(board.pieces(BLACK, type));
+}
+
+int pawn_diff(const Board &board)
+{
+    auto w_pawns = board.pieces(WHITE, PAWN);
+    auto w_pieces = board.pieces(WHITE);
+    auto b_pieces = board.pieces(BLACK);
+    auto b_pawns = board.pieces(BLACK, PAWN);
+    uint64_t FILE_A = 0x0101010101010101ULL;
+    int pw = 1 * piecediff(board, PAWN);
+    int w_pawns_on_file[8];
+    int b_pawns_on_file[8];
+    get_pawns_on_file(w_pawns_on_file, w_pawns);
+    get_pawns_on_file(b_pawns_on_file, b_pawns);
+    int isol_diff = isolated_pawns(w_pawns_on_file) - isolated_pawns(b_pawns_on_file);
+    int stack_diff = stacked_pawns(w_pawns_on_file) - stacked_pawns(b_pawns_on_file);
+    int block_diff = blocked_pawns(w_pawns, b_pieces, WHITE) - blocked_pawns(b_pawns, w_pieces, BLACK);
+
+    return pw - 0.5 * (isol_diff + stack_diff + block_diff);
 }
 
 int matscore(const Board &board)
@@ -59,8 +111,7 @@ int matscore(const Board &board)
     matsc += 5 * piecediff(board, ROOK);
     matsc += 3 * piecediff(board, BISHOP);
     matsc += 3 * piecediff(board, KNIGHT);
-    int pw = 1 * piecediff(board, PAWN);
-
+    matsc += pawn_diff(board);
 
     return matsc;
 }
