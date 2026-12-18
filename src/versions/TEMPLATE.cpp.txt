@@ -1,0 +1,27 @@
+// <name>.cpp - one version of the AI.
+//
+// To add a version:
+//   1. Copy this file to src/versions/<name>.cpp (any name ending in .cpp;
+//      every .cpp in this folder is built automatically).
+//   2. Rename myVersion below to something unique.
+//   3. In src/engines.h, declare it and add one line to the list:
+//        SearchResult myVersion(Board& board, const SearchOptions& options);
+//        {"My version", myVersion},            // or {..., false} if it doesn't use depth
+//   4. make, and restart ./chess.
+//
+// Shared between all versions (declared in search.h): evaluate(), the Board API,
+// SearchOptions / SearchResult, MATE_SCORE and INF.
+
+#include "../search.h"
+
+namespace {
+// Helpers inside this unnamed namespace are private to this file, so every
+// version can have its own alphaBeta(), orderMoves(), ... without name clashes.
+
+}  // namespace
+
+SearchResult myVersion(Board& board, const SearchOptions& options) {
+    SearchResult result;
+    // TODO
+    return result;
+}

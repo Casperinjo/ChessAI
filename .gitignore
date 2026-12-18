@@ -1,0 +1,4 @@
+chess
+chess-debug
+*.dSYM/
+.DS_Store

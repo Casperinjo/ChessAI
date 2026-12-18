@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chess AI</title>
+  <link rel="icon" href="pieces/wN.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="layout">
+    <section class="board-area">
+      <div class="player-label" id="topLabel">Engine</div>
+      <div class="board-wrap">
+        <div id="board" class="board" aria-label="Chess board"></div>
+        <div id="promotion" class="promotion hidden" role="dialog" aria-label="Choose promotion piece"></div>
+      </div>
+      <div class="player-label" id="bottomLabel">You</div>
+    </section>
+
+    <aside class="panel">
+      <h1>Chess AI</h1>
+      <div id="status" class="status">Connecting to the engine…</div>
+      <div id="banner" class="banner hidden"></div>
+
+      <div class="group">
+        <label>You play
+          <select id="humanColor">
+            <option value="w">White</option>
+            <option value="b">Black</option>
+            <option value="none">Nobody (AI vs AI)</option>
+          </select>
+        </label>
+        <label id="whiteAiRow">White AI
+          <span class="ai-pick">
+            <select id="whiteEngine"></select>
+            <input id="whiteDepth" type="number" min="1" max="20" value="4" title="Max depth">
+          </span>
+        </label>
+        <label id="blackAiRow">Black AI
+          <span class="ai-pick">
+            <select id="blackEngine"></select>
+            <input id="blackDepth" type="number" min="1" max="20" value="4" title="Max depth">
+          </span>
+        </label>
+      </div>
+
+      <div class="buttons">
+        <button id="newGame" class="primary">New game</button>
+        <button id="undo">Undo</button>
+        <button id="flip">Flip board</button>
+        <button id="aiMove">AI move now</button>
+        <button id="pause" class="wide" title="Stop automatic AI moves (useful in AI vs AI)">Pause</button>
+      </div>
+
+      <div class="group">
+        <label class="wide">Start from FEN
+          <div class="row">
+            <input id="fen" type="text" spellcheck="false" placeholder="paste a FEN, empty = start position">
+            <button id="loadFen">Load</button>
+          </div>
+        </label>
+      </div>
+
+      <h2>Last AI move</h2>
+      <dl id="aiInfo" class="ai-info"><dt>-</dt><dd></dd></dl>
+
+      <h2>Moves</h2>
+      <div class="nav">
+        <button id="navFirst" title="Start position (Home)">&#x23EE;</button>
+        <button id="navPrev" title="Previous move (←)">&#x25C0;</button>
+        <button id="navNext" title="Next move (→)">&#x25B6;</button>
+        <button id="navLast" title="Back to the game (End)">&#x23ED;</button>
+      </div>
+      <ol id="moves" class="moves"></ol>
+    </aside>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
